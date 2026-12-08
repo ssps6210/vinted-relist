@@ -12,19 +12,18 @@ Vinted's search ranks newer listings higher. Re-listing your items is the free w
 
 ---
 
-## 🔄 How It Works (3 Phases + Auto-Click)
+## 🔄 How It Works (3 Phases)
 
 ```
 Phase 1 — Backup       Scrape all item data (title, description, price, photos)
-                       → saved to backup/ folder locally
+                       → saved to backup/<date>/ (keeps the 2 newest versions)
 
-Phase 2 — Delete       Automatically delete each item from Vinted one by one
+Phase 2 — Delete       Delete each active item from Vinted one by one
+                       (sold items are never deleted)
 
 Phase 3 — Re-list      Fill in new listings via a browser bookmarklet
-  (bookmarklet)        (auto-fills: title, description, price, photos)
-
-Phase 3 — Auto-Click   Chrome JS injection to auto-select dropdowns
-  (auto_click.py)      (Category / Brand / Condition)
+  (bookmarklet)        (auto-fills: title, description, price, photos;
+                        dropdowns are selected by hand)
 ```
 
 Each phase pauses and asks for confirmation before continuing — so you can stop and resume at any point.
@@ -76,25 +75,29 @@ The script will open a Chrome window and guide you through each phase interactiv
 ### Phase 1 — Backup
 - Navigates to your Wardrobe page
 - Scrapes all active listings (skips sold/reserved items automatically)
-- Downloads photos and saves everything to `backup/`
+- Downloads photos and saves everything to `backup/<YYYY-MM-DD>/<item_id>/`
+- Re-running on the same day resumes the same version
+- Keeps the 2 newest versions; asks before deleting older ones
+- Old flat `backup/<item_id>/` folders are migrated automatically on start
 
 ### Phase 2 — Delete
 - Deletes each listing one by one
+- **Sold items are protected:** an item is only deleted when the page shows
+  active-listing controls (Bump / Mark as reserved). Otherwise the script stops
+  and asks you to check it manually — sold listings keep your transaction record.
 - Falls back to manual deletion with a prompt if automation fails
 
-### Phase 3 — Re-list (Bookmarklet + Auto-Click 整合)
+### Phase 3 — Re-list (Bookmarklet)
 - Starts a local server on `localhost:8765`
-- Bookmarklet 已在 Chrome 工具列「Fill Vinted」（只需做一次）
-- Each item: bookmarklet auto-fills title, description, price, and photos
-- Then auto-clicks dropdowns (Category / Brand / Condition) via PyAutoGUI
-- Reads `category_config.json` for item-specific Category/Brand/Condition
-- All operations have random delays (Bezier curves) to simulate human behaviour
-- **Safety:** Ctrl+C to abort, or move mouse to top-left corner (failsafe)
+- Bookmarklet lives in the Chrome bookmarks bar as **Fill Vinted**
+  (when `bookmarklet.txt` changes, paste its content into the bookmark URL)
+- Each item: click **Sell now** → click **Fill Vinted** → title, description,
+  price and photos are filled in
+- Prices are filled as plain numbers (`£16.00` → `16`, `£2.50` → `2.5`)
+- Select Category / Brand / Condition / Material by hand, submit, then press Enter
 
-### Auto-Click (`auto_click.py`)
-- 可獨立執行 `python3 auto_click.py` 進行座標校準
-- First-time calibration: follow interactive prompts to click dropdown positions
-- Saves `coords.json` for subsequent sessions
+> Coordinate-based auto-clicking (PyAutoGUI) was removed from the main flow —
+> it was too brittle. `auto_click.py` is kept as an optional standalone tool.
 
 ---
 
@@ -102,13 +105,13 @@ The script will open a Chrome window and guide you through each phase interactiv
 
 ```
 vinted-relist/
-├── vinted_relist.py       Main script (Phase 1 & 2)
-├── auto_click.py          Phase 3 auto-click (Chrome JS injection)
+├── vinted_relist.py       Main script (Phase 1, 2 & 3)
+├── auto_click.py          Optional standalone coordinate auto-clicker
 ├── category_config.json   Item → Category/Brand/Condition mapping
 ├── config.json            Your credentials (NOT committed — create from example)
 ├── config.example.json    Template for config.json
 ├── requirements.txt       Python dependencies
-├── backup/                Item data + photos (auto-created, NOT committed)
+├── backup/<date>/         Item data + photos, 2 newest versions (NOT committed)
 ├── bookmarklet.txt        Generated bookmarklet (auto-created, NOT committed)
 └── cookies.json           Session cookies (auto-created, NOT committed)
 ```

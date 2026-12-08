@@ -16,6 +16,7 @@ Bookmarklet 填完 title/desc/price/photos 之後，
 """
 
 import json
+import re
 import math
 import random
 import sys
@@ -303,7 +304,11 @@ def load_category_config() -> dict:
 
 def get_all_items() -> list[dict]:
     items = []
-    for item_dir in sorted(BACKUP_DIR.iterdir()):
+    versions = sorted(d for d in BACKUP_DIR.iterdir()
+                      if d.is_dir() and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d.name))
+    if not versions:
+        return items
+    for item_dir in sorted(versions[-1].iterdir()):
         if not item_dir.is_dir():
             continue
         data_file = item_dir / "data.json"
