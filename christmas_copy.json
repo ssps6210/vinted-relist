@@ -1,0 +1,80 @@
+{
+  "_note": "聖誕版文案。match 是比對舊標題用的正規表達式（不分大小寫），每件商品必須剛好對到一條。",
+  "items": [
+    {
+      "match": "keyring",
+      "title": "Qing Dynasty Imperial Robe Keyrings – Museum Christmas Stocking Filler",
+      "description": "🎄 The perfect Christmas stocking filler – a little piece of Chinese imperial history for just £5!\n\nOfficial keyrings from the National Museum of History, Taiwan. Each one is a miniature of a real Qing Dynasty robe from the museum's permanent collection.\n\n✨ Three designs:\n• Black Silk Embroidered Robe – everyday wear of Qing noblewomen, with classic floral motifs\n• Black Satin Robe with Gold Embroidery (Late Qing) – a formal ceremonial piece\n• Auspicious Purple Robe – a symbol of status and good fortune\n\n• Material: acrylic charm with a sturdy silver-tone metal clasp and ring\n• Condition: brand new in original pillow-box packaging – ready to wrap\n\n🎁 Christmas bundle: £5 each, or all 3 for £13 (save £2)\n\nA thoughtful little gift for history lovers, collectors of Asian art, or that friend who's impossible to buy for. Not available in UK shops.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "bookmark",
+      "title": "Brass Bookmark Set 5 Pcs Oracle Bone & Wadang – Book Lover Christmas Gift",
+      "description": "🎄 Know a book lover? This is the Christmas present they won't have already.\n\nA set of 5 solid brass bookmarks inspired by ancient Chinese art – official merchandise from the National Museum of History, Taiwan.\n\n✨ What's in the set:\n• 4 circular bookmarks with \"Four Auspicious Beasts\" Wadang (ancient eaves tile) designs\n• 1 centrepiece shaped like a ceremonial Oracle Bone inscription\n\n• Premium gold-toned brass with a delicate matte finish – weighty, quality feel\n• Ultra-thin, slides between pages without damaging the spine\n• Designs reflect Han Dynasty-era aesthetics, symbolising protection and wisdom\n• Brand new, unused, in original packaging\n\n🎁 Beautifully presented and ready to gift – perfect tucked inside a new book on Christmas morning.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "blue & white porcelain notebook",
+      "title": "Blue & White Porcelain Notebook – Chinese Art Stationery Christmas Gift",
+      "description": "🎄 A Christmas gift that looks far more expensive than it is.\n\nA \"Lici\" (Elegant Porcelain) collection journal from the National Museum of History, Taiwan – classic Blue & White (Qinghua) porcelain style meets modern stationery.\n\n✨ Highlights:\n• Deep navy fabric-texture cover with a 3D-effect Blue & White porcelain vase and elegant calligraphy\n• Traditional string-bound style for an authentic vintage feel – opens flat for easy writing\n• Comes with a delicate translucent outer sleeve with cloud patterns\n• Brand new, still in original packaging\n\n🎁 Perfect for journaling, sketching, or New Year planning – a lovely gift for stationery lovers and anyone who appreciates Chinese art. Hard to find outside Taiwan.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "ming dynasty|dragon gate",
+      "title": "Ming Dynasty Dragon Gate Notebook – Taiwan Museum Christmas Gift",
+      "description": "🎄 Start the New Year with something special – a museum-exclusive journal that makes a stunning Christmas gift.\n\nThe \"Ming Dynasty Ruyi Dragon Gate\" notebook, an official stationery item from the National Museum of History, Taiwan.\n\n✨ Design:\n• Deep navy/charcoal cover with golden door studs and a traditional lion-head door knocker – the \"Dragon Gate\" symbolises strength and success\n• Intricate Ruyi cloud patterns along the bottom, meaning \"everything as you wish\" – a perfect New Year blessing\n\n• Comes with the original museum tag and packaging\n• Brand new and factory sealed\n• Purchased from the National Museum of History, Taiwan\n\n🎁 Ideal for journal writers, history lovers, or anyone setting goals for the year ahead. Rare outside Taiwan.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "pu xinyu|zhong kui.*notebook|notebook.*zhong kui",
+      "title": "Pu Xinyu Zhong Kui Art Notebook – Taiwan Museum Christmas Gift",
+      "description": "🎄 For the art lover on your Christmas list – a collector-grade notebook they'll be proud to put on their desk.\n\nOfficial merchandise from the National Museum of History, Taiwan, featuring \"Zhong Kui Quenching Ghosts\" by Pu Xinyu (also known as Pu Ru, 1896–1963).\n\n✨ Features:\n• Gold-tone laser-cut lattice window on the cover, inspired by traditional Chinese architecture\n• The artwork: Zhong Kui, the mythological protector, watching ghosts frolic from a tree – a whimsical, iconic scene\n• High-quality paper and craftsmanship, with an official museum authenticity hologram on the back\n• Approx. 20cm x 11cm\n• Brand new, in original protective sleeve\n\n🖌 About the artist: Pu Xinyu was the cousin of China's last emperor, Puyi, and one of the \"Three Masters of the Crossing\". His work is celebrated worldwide for its refined brushwork and poetic spirit.\n\n🎁 More than a notebook – a small piece of art. Limited museum edition, not available in UK shops.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "tote",
+      "title": "San Yu (Chang Yu) Art Tote Bag + Pouch – Museum Christmas Gift",
+      "description": "🎄 A Christmas gift that's beautiful AND useful – wearable art from a world-famous painter.\n\nFoldable canvas tote bags from the National Museum of History, Taiwan, featuring the iconic artwork of San Yu (常玉, 1901–1966), whose paintings sell for millions at auction.\n\n✨ Choose your design:\n1. Flower – yellow background with white flowers and a kitten\n2. Bird and Flower – lilac/pink with a bird on a branch\n3. A Calm Contemplation of Everything – dark floral tapestry style\n\n• Comes with a matching storage pouch and a clip for keys or handbag\n• Approx. 47cm x 66cm unfolded, folds down to a tiny 9cm x 12cm\n• Brand new in original packaging with museum authenticity seals\n\n🎁 £15 each – message me which design you'd like. Lovely as a gift for art lovers, or a stylish eco-friendly bag for Christmas shopping!\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "luggage tag",
+      "title": "Zhong Kui Ghost Hunter Luggage Tag – Taiwan Museum Stocking Filler",
+      "description": "🎄 A fun stocking filler for anyone travelling home for the holidays! 🛡️✈️\n\nA luggage tag featuring Zhong Kui, the legendary \"King of Ghosts\" and protector in Chinese mythology – based on the famous painting by Pu Xinyu, one of the masters of 20th-century Chinese art.\n\n✨ Features:\n• Cartoon Zhong Kui with the text \"小鬼退去\" (\"Begone, Evil Spirits!\") – a little \"spiritual security\" for your suitcase\n• Officially licensed by the National Museum of History, Taiwan\n• Flexible, durable soft PVC – built to survive any airport carousel\n• Bright red and bold – spot your bag instantly at baggage claim\n• Approx. 10.5cm x 5cm x 1.5cm, made in Taiwan\n• Brand new in original packaging\n\n🎁 Perfect for frequent flyers, students heading home for Christmas, or fans of Chinese folklore.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "card case",
+      "title": "Pewter Card Case Chinese Lattice Design – Taiwan Christmas Gift",
+      "description": "🎄 A stylish little Christmas gift for the professional who has everything.\n\nA metal (tin/pewter) card case showcasing traditional Chinese craftsmanship – perfect for business cards, bank cards, or as a decorative keepsake box.\n\n✨ Design:\n• Front: intricate laser-cut traditional lattice pattern on a silver-toned plate, set on a sleek dark background\n• Back: a vibrant illustration of Taiwan with plum blossoms, orchids and a bicycle – a nod to Taiwan's famous cycling culture\n\n• Durable tin/pewter alloy with a high-quality finish\n• Pocket size, slim and lightweight\n• Brand new, in original protective packaging\n\n🎁 A rare find in the UK – an elegant gift for colleagues, collectors of Asian art, or a Secret Santa with a difference.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "card holder",
+      "title": "Chinese Landscape Painting Card Holder – Gift Boxed Christmas Present",
+      "description": "🎄 Gift boxed and ready to wrap – an elegant Christmas present for colleagues, art lovers, or your Secret Santa.\n\nA business card holder featuring classic Chinese ink wash paintings – a perfect blend of traditional art and everyday practicality.\n\n✨ Details:\n• High-quality reproductions of famous ancient paintings – serene landscapes, delicate lotuses and traditional figures\n• Sturdy metal construction with a high-gloss finish that protects the artwork\n• Holds business cards, bank cards or ID\n• Brand new, still in original plastic wrap and gold-textured gift box\n• From Taiwan\n\n🎁 Several designs available (Lotus, Landscape, Figure) – message me if you'd like a specific one. Limited stock!\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "mirror",
+      "title": "Chinese Fine Art Compact Mirror – Handbag Stocking Filler Christmas Gift",
+      "description": "🎄 The prettiest stocking filler – a fine-art compact mirror she'll actually use every day.\n\nFeaturing a reproduction of the classic ink-and-colour painting \"Flowers\" by Yao Mang Fu and Chen Shi Ceng, from the collection of the National Museum of History, Taiwan.\n\n✨ Features:\n• Sleek dark-lacquered frame with a polished chrome finish\n• Two mirrors inside for perfect viewing angles\n• Palm-sized square design – fits into any handbag or evening clutch, perfect for Christmas parties\n• Brand new, in original protective packaging\n\n🎁 A sophisticated, museum-exclusive gift for lovers of Chinoiserie and fine art – impossible to find in UK shops.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "magnet",
+      "title": "Porcelain Fridge Magnet Set 5 Pcs – Museum Edition Christmas Gift Box",
+      "description": "🎄 Comes in a premium black gift box – no wrapping skills needed this Christmas!\n\nA curated set of five magnets officially released by the National Museum of History, Taiwan, each capturing the lustre and detail of a historical porcelain masterpiece.\n\n✨ Details:\n• 5 unique shapes, from the Blue & White Dragon Vase to Famille Rose floral motifs\n• Designs reflect Qing Dynasty and Republican-era porcelain\n• Brings a calm \"New Chinese Style\" (新中式) touch to a kitchen or workspace\n• Brand new in premium black gift box\n\n🎁 Miniature artworks for the fridge – a lovely gift for new homeowners, porcelain lovers, or anyone who appreciates Chinese art.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "maono|microphone",
+      "title": "Maono PM422 USB Microphone Full Studio Kit – Streaming Christmas Gift",
+      "description": "🎄 The ideal Christmas gift for a budding streamer, podcaster or gamer – a complete studio setup in one box.\n\nSelling my Maono PM422 USB condenser microphone kit. Excellent condition, fully tested and working perfectly – only selling as I've upgraded my setup.\n\n✨ Key features:\n• 192kHz/24bit sampling for crystal-clear sound\n• One-touch mute button with LED indicator (green/red)\n• Built-in 3.5mm headphone jack for zero-latency monitoring\n• Plug & play – no drivers needed, works with PC, Mac, PS4 and PS5\n\n📦 Complete set includes:\n• Maono PM422 microphone\n• Adjustable boom arm (scissor stand) and table mount clamp\n• Metal shock mount (reduces vibration noise)\n• Pop filter + foam windscreen\n• USB-B to USB-A cable\n\n🎁 Perfect for Twitch/YouTube streaming, podcasting, voiceovers or clearer work calls.\n\nFrom a smoke-free, pet-free home – posted quickly, order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "drone",
+      "title": "E88 Pro HD Dual Camera Drone – Brand New Sealed, Christmas Gift",
+      "description": "🎄 Brand new and factory sealed – the Christmas present that gets opened first!\n\nAn E88 Pro foldable drone, never opened, with the original security seal on the box still intact (see photos).\n\n✨ Features:\n• Dual HD camera for aerial photos and video\n• 2.4GHz wireless transmission for stable control\n• Foldable, lightweight arms – easy to carry\n• Trajectory flight, app control and LED lights\n• All original accessories in the box\n\n🎁 Great for beginners or as a gift for kids aged 12+. Received as a gift myself but not something I'll use.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "rollerball|\\bpen\\b",
+      "title": "100 Blessings Leather Rollerball Pen – Gift Boxed Christmas Present",
+      "description": "🎄 Give 100 blessings this Christmas – a beautiful, meaningful pen that arrives gift boxed.\n\nA hand-tooled leather rollerball pen, official merchandise from the National Museum of History, Taiwan.\n\n✨ Key features:\n• \"100 Blessings\" (Baifu) design: the genuine leather sleeve is embossed with 100 calligraphic variations of 福 (Fu) – fortune, happiness and blessings\n• Warm, tactile leather grip that develops a unique patina over time\n• Smooth, high-quality rollerball refill\n• Comes in its original presentation box – ready to give as-is\n• Brand new, unused\n\n🎁 A gift of prosperity and luck for Christmas, Chinese New Year, a graduation or a new job – and a treasure for any fine stationery collector. Not sold in UK shops.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    },
+    {
+      "match": "textile",
+      "title": "Qing Dynasty Textile Notebook – Official Taiwan Museum Christmas Gift",
+      "description": "🎄 A rare piece of Far Eastern heritage – and a Christmas gift nobody else will think of.\n\nOfficial, authorised stationery from the National Museum of History, Taiwan. The notebook has a real fabric cover inspired by Qing Dynasty imperial garments and noblewomen's attire from the museum's permanent collection.\n\n✨ Details:\n• Design: Black Satin Lady's Jacket with Embroidered Sleeves (Qing Dynasty)\n• Beautiful gold foil detailing on high-quality textured fabric\n• Approx. 17.5cm x 8.7cm x 1.8cm\n• Made in Taiwan\n• Brand new, factory sealed\n\n🎁 Perfect for fans of Asian history, Hanfu enthusiasts, or anyone who loves beautiful stationery – far more unique than standard UK museum shop gifts.\n\n📦 Posted quickly from a smoke-free UK home – order early to beat the Christmas post rush!"
+    }
+  ]
+}
