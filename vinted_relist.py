@@ -257,6 +257,12 @@ async def collect_urls_only(page: Page) -> list[str]:
 
 
 # ── 抓取單一商品（含 Category/Brand/Size/Condition）──────────────────────────
+def _clean_attr(value: str, label: str) -> str:
+    """丟掉誤抓到的 UI 標籤文字（例如 "Brand menu"、"Condition"）。"""
+    v = (value or "").strip()
+    return "" if v.lower() in (label, f"{label} menu", "") else v
+
+
 async def scrape_item(page: Page, url: str) -> dict | None:
     for attempt in range(3):
         try:
@@ -313,6 +319,13 @@ async def scrape_item(page: Page, url: str) -> dict | None:
         # 也處理 "…and more\n" 在末尾（帶換行）
         description = re.sub(r'\n{0,2}[\u2026\.]{1,3}\s*and more\s*$', '', description).rstrip()
         description = re.sub(r'\n{0,2}Show (?:more|less)\s*$', '', description).rstrip()
+
+        # 偵測「Show more」沒展開造成的截斷（例如結尾是 "... more"）
+        truncated = bool(re.search(r'(?:\u2026|\.\.\.)\s*more\s*$', description))
+        if truncated:
+            description = re.sub(r'\s*(?:\u2026|\.\.\.)\s*more\s*$', '', description).rstrip()
+            print("\n    ⚠️  描述被截斷（Show more 沒展開），上架前請補全", end=" ")
+        description = description.replace("\u200b", "")  # 移除零寬字元
 
         price_loc = page.locator('[data-testid="item-price"]')
         price = await price_loc.inner_text() if await price_loc.count() else ""
@@ -377,11 +390,12 @@ async def scrape_item(page: Page, url: str) -> dict | None:
             "title": title.strip(),
             "description": description.strip(),
             "price": price.strip(),
+            "truncated": truncated,
             "photos": photos,
             "category":  attrs.get("category", ""),
-            "brand":     attrs.get("brand", ""),
+            "brand":     _clean_attr(attrs.get("brand", ""), "brand"),
             "size":      attrs.get("size", ""),
-            "condition": attrs.get("condition", ""),
+            "condition": _clean_attr(attrs.get("condition", ""), "condition"),
             "material":  attrs.get("material", ""),
         }
     except Exception as e:
@@ -577,12 +591,24 @@ function matchText(els,text){{
 // ── 基本欄位 ──────────────────────────────────────────────────────────
 var price=String(parseFloat((String(item.price).replace(/,/g,'').match(/[0-9]+(?:[.][0-9]+)?/)||['0'])[0])||0);
 [['input[name="title"]','input[placeholder*="title" i]',item.title],
- ['textarea[name="description"]','textarea[placeholder*="desc" i]',item.description],
- ['input[name="price"]','input[placeholder*="price" i]',price]
+ ['textarea[name="description"]','textarea[placeholder*="desc" i]',item.description]
 ].forEach(function(f){{
   var el=document.querySelector(f[0])||document.querySelector(f[1]);
   if(el)fill(el,f[2]);
 }});
+// 價格欄是貨幣遮罩輸入框：直接設值只改畫面、不改內部狀態，
+// 所以改用模擬打字（focus → 全選 → insertText → blur）
+(function(){{
+  var el=document.querySelector('input[name="price"]')||document.querySelector('input[placeholder*="price" i]');
+  if(!el)return;
+  el.focus();
+  el.select();
+  var ok=document.execCommand('insertText',false,price);
+  if(!ok)fill(el,price);
+  el.dispatchEvent(new Event('change',{{bubbles:true}}));
+  el.blur();
+  el.dispatchEvent(new FocusEvent('focusout',{{bubbles:true}}));
+}})();
 
 // ── 圖片上傳 ────────────────────────────────────────────────────────────
 var photos=item.local_photos||[];
@@ -600,89 +626,117 @@ if(fi&&photos.length){{
   await sleep(1200);
 }}
 
-// ── Brand ────────────────────────────────────────────────────────────────
-if(item.brand){{
-  var bIn=document.querySelector(
-    'input[name*="brand" i],input[id*="brand" i],input[placeholder*="brand" i],input[aria-label*="brand" i]'
-  );
-  if(bIn){{
-    bIn.focus();fill(bIn,item.brand);
-    await sleep(1200);
-    var opts=[...document.querySelectorAll(
-      '[role="option"],[class*="suggestion"] li,[class*="autocomplete"] li,[class*="dropdown"] li,[class*="Dropdown"] li'
-    )];
-    var m=opts.find(o=>o.textContent.trim().toLowerCase()===item.brand.toLowerCase())
-         ||opts.find(o=>o.textContent.trim().toLowerCase().startsWith(item.brand.split(' ')[0].toLowerCase()));
-    if(m)m.click();else if(opts.length)opts[0].click();
-    await sleep(400);
+// ── 下拉選單（依 2026-12 Vinted 上架頁結構）────────────────────────────
+var report=[];
+function norm(t){{return (t||'').replace(/\\s+/g,' ').trim();}}
+function key(t){{return (t||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}}
+function visible(e){{return !!(e&&e.offsetParent!==null);}}
+async function waitFor(fn,ms){{var t0=Date.now();while(Date.now()-t0<(ms||4000)){{var r=fn();if(r)return r;await sleep(150);}}return null;}}
+function typeInto(el,text){{el.focus();el.select&&el.select();if(!document.execCommand('insertText',false,text))fill(el,text);}}
+function press(el){{['pointerdown','mousedown','pointerup','mouseup'].forEach(function(t){{
+  var E=t.indexOf('pointer')===0&&window.PointerEvent?PointerEvent:MouseEvent;
+  el.dispatchEvent(new E(t,{{bubbles:true,cancelable:true,view:window,button:0,pointerType:'mouse'}}));}});}}
+async function openSelect(btn,searchSel){{
+  btn.click();
+  var ok=await waitFor(function(){{return btn.getAttribute('aria-expanded')==='true'||(searchSel&&document.querySelector(searchSel));}},800);
+  if(!ok){{press(btn);await waitFor(function(){{return btn.getAttribute('aria-expanded')==='true'||(searchSel&&document.querySelector(searchSel));}},1500);}}
+}}
+function trigger(placeholder,label){{
+  var v=[...document.querySelectorAll('.select-value,[data-testid$="--value"]')].find(function(e){{return norm(e.textContent)===placeholder;}});
+  if(v)return v.closest('button');
+  var l=[...document.querySelectorAll('label')].find(function(e){{return norm(e.textContent)===label;}});
+  return l&&l.htmlFor?document.getElementById(l.htmlFor):null;
+}}
+function rowOf(e){{return e.closest('[role="option"],[role="menuitemradio"],[role="menuitem"],[role="radio"],li,label')||e;}}
+function clickRow(e){{var r=rowOf(e);var radio=r.querySelector&&r.querySelector('input[type="radio"],input[type="checkbox"]');(radio||r).click();}}
+function findOpt(test,exclude){{
+  var c=[...document.querySelectorAll('li,label,[role="option"],[role="menuitemradio"],[role="menuitem"],[role="radio"],span,div')]
+    .filter(function(e){{return visible(e)&&!(exclude&&exclude.contains(e))&&test(norm(e.textContent));}});
+  c.sort(function(a,b){{return a.textContent.length-b.textContent.length;}});
+  return c[0]||null;
+}}
+async function step(name,fn){{try{{var ok=await fn();report.push((ok?'✓ ':'✗ ')+name);}}catch(e){{console.warn('[Vinted]',name,e);report.push('✗ '+name);}}}}
+
+// Category：搜尋最後一層，再點「名稱 + 上層路徑」相符的那一列
+if(item.category)await step('Category',async function(){{
+  var parts=item.category.split('>').map(norm).filter(Boolean),leaf=parts[parts.length-1],parent=parts.slice(0,-1).join(' > ');
+  var btn=document.getElementById('category')||document.querySelector('[data-testid="catalog-select-dropdown-input"]');
+  if(!btn)return false;
+  await openSelect(btn,'input[placeholder="Find a category"]');
+  var s=await waitFor(function(){{return document.querySelector('input[placeholder="Find a category"]');}},2000);
+  if(s){{typeInto(s,leaf);await sleep(1500);}}
+  // 路徑分隔符號可能是圖示，比對時只看字母數字
+  var kl=key(leaf),kp=key(parent);
+  function test(t){{var k=key(t);return k.indexOf(kl)===0&&(!kp||k.slice(kl.length).indexOf(kp)===0);}}
+  var o=await waitFor(function(){{return findOpt(test,btn);}},2500);
+  if(!o){{
+    // 清單可能只顯示一部分：往下捲動再找
+    var first=findOpt(function(t){{return key(t).indexOf(kl)===0;}},btn),box=first;
+    while(box&&box!==document.body&&!(box.scrollHeight>box.clientHeight+10&&/(auto|scroll)/.test(getComputedStyle(box).overflowY)))box=box.parentElement;
+    for(var n=0;n<25&&!o&&box&&box!==document.body;n++){{box.scrollTop+=box.clientHeight*0.8;await sleep(350);o=findOpt(test,btn);}}
   }}
-}}
+  if(!o)return false;
+  clickRow(o);await sleep(1200);
+  return norm(btn.textContent)!=='Select a category';
+}});
 
-// ── Material ──────────────────────────────────────────────────────────────
-if(item.material){{
-  await sleep(200);
-  var mIn=document.querySelector(
-    'input[name*="material" i],input[id*="material" i],input[placeholder*="material" i],input[aria-label*="material" i]'
-  );
-  if(mIn){{
-    mIn.focus();fill(mIn,item.material);
-    await sleep(1200);
-    var mOpts=[...document.querySelectorAll(
-      '[role="option"],[class*="suggestion"] li,[class*="autocomplete"] li,[class*="dropdown"] li,[class*="Dropdown"] li'
-    )];
-    var mm=mOpts.find(o=>o.textContent.trim().toLowerCase()===item.material.toLowerCase())
-          ||mOpts.find(o=>o.textContent.trim().toLowerCase().includes(item.material.toLowerCase()));
-    if(mm)mm.click();else if(mOpts.length)mOpts[0].click();
-    await sleep(400);
+// Brand：選好分類後才會出現
+if(item.brand)await step('Brand',async function(){{
+  var btn=await waitFor(function(){{return trigger('Select a brand','Brand');}},5000);
+  if(!btn)return false;
+  await openSelect(btn,'input[placeholder="Search brands"]');
+  var s=await waitFor(function(){{return document.querySelector('input[placeholder="Search brands"]');}},2000);
+  if(s){{typeInto(s,item.brand);await sleep(1500);}}
+  var b=item.brand.toLowerCase();
+  var o=await waitFor(function(){{return findOpt(function(t){{return t.toLowerCase()===b;}},btn)
+    ||findOpt(function(t){{var x=t.toLowerCase();return x.indexOf('use')===0&&x.indexOf(b)!==-1&&x.length<b.length+12;}},btn);}},3000);
+  if(!o)return false;
+  clickRow(o);await sleep(800);return true;
+}});
+
+// Condition：例如 "New with tags"（不會誤選 "New without tags"）
+if(item.condition)await step('Condition',async function(){{
+  var btn=await waitFor(function(){{return trigger('Select condition','Condition');}},4000);
+  if(!btn)return false;
+  await openSelect(btn);await sleep(600);
+  var c=item.condition;
+  var o=await waitFor(function(){{return findOpt(function(t){{return t.indexOf(c)===0&&t.indexOf(c+'out')!==0;}},btn);}},3000);
+  if(!o)return false;
+  clickRow(o);await sleep(800);return true;
+}});
+
+// Colours：例如 "Multi" 或 "Black, Gold"（最多 2 個）
+if(item.colour)await step('Colour',async function(){{
+  var btn=await waitFor(function(){{return trigger('Select up to 2 colours','Colours');}},4000);
+  if(!btn)return false;
+  await openSelect(btn);await sleep(600);
+  var cols=String(item.colour).split(',').map(norm).filter(Boolean).slice(0,2),ok=true;
+  for(var i=0;i<cols.length;i++){{
+    var c=cols[i].toLowerCase();
+    var o=await waitFor(function(){{return findOpt(function(t){{return t.toLowerCase()===c;}},btn);}},2500);
+    if(o){{clickRow(o);await sleep(400);}}else ok=false;
   }}
-}}
-
-// ── Condition ────────────────────────────────────────────────────────────
-if(item.condition){{
-  await sleep(200);
-  var cEls=document.querySelectorAll(
-    '[data-testid*="condition"] button,[class*="condition"] button,[class*="condition"] label,[class*="Condition"] button'
-  );
-  var cMatch=matchText(cEls,item.condition);
-  if(cMatch){{cMatch.click();await sleep(300);}}
-}}
-
-// ── Size ─────────────────────────────────────────────────────────────────
-if(item.size){{
-  await sleep(200);
-  var sEls=document.querySelectorAll(
-    '[data-testid*="size"] button,[class*="size"] button,[class*="size"] label,[class*="Size"] button'
-  );
-  var sMatch=matchText(sEls,item.size);
-  if(sMatch){{sMatch.click();await sleep(300);}}
-}}
-
-// ── Category（逐層點擊樹狀選單）─────────────────────────────────────────
-if(item.category){{
+  // 多選選單不會自己關：按 Esc，還開著就再點一次
+  (document.activeElement||document.body).dispatchEvent(new KeyboardEvent('keydown',{{key:'Escape',bubbles:true}}));
   await sleep(300);
-  var catPath=item.category.split('>').map(s=>s.trim()).filter(Boolean);
-  var catBtn=document.querySelector(
-    '[data-testid*="category"] button,[class*="CategorySelect"] button,[class*="category-select"] button'
-  );
-  if(!catBtn)catBtn=[...document.querySelectorAll('button,[role="button"]')]
-    .find(b=>/select.*(category|what are you)/i.test(b.textContent));
-  if(catBtn){{
-    catBtn.click();
-    for(var lvl of catPath){{
-      await sleep(900);
-      var catItems=[...document.querySelectorAll(
-        '[role="option"],[role="menuitem"],[class*="CategoryItem"] button,[class*="category-item"] button,li button,li a,[class*="cell"] button'
-      )];
-      var t=catItems.find(e=>e.textContent.trim()===lvl)
-           ||catItems.find(e=>e.textContent.trim().toLowerCase().includes(lvl.toLowerCase()));
-      if(t)t.click();
-      else console.warn('[Vinted] category level not found:',lvl);
-    }}
-    await sleep(600);
-  }} else {{
-    console.warn('[Vinted] category button not found');
-  }}
-}}
+  if(btn.getAttribute('aria-expanded')==='true')btn.click();
+  await sleep(300);
+  return ok&&norm(btn.textContent)!=='Select up to 2 colours';
+}});
+
+// Parcel size：Small / Medium / Large
+if(item.parcel_size)await step('Parcel size',async function(){{
+  var p=item.parcel_size;
+  var o=await waitFor(function(){{return findOpt(function(t){{return t.indexOf(p)===0&&t.length<p.length+120;}});}},4000);
+  if(!o)return false;
+  clickRow(o);await sleep(500);return true;
+}});
+
+// 結果提示（6 秒後消失）
+(function(){{var d=document.createElement('div');
+  d.textContent='Fill Vinted：'+report.join('　')+(report.some(function(r){{return r[0]==='✗';}})?'　→ ✗ 的請手動選':'');
+  d.style.cssText='position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#111;color:#fff;padding:10px 16px;border-radius:8px;font:14px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)';
+  document.body.appendChild(d);setTimeout(function(){{d.remove();}},6000);}})();
 
 console.log('[Vinted] ✓ 填寫完成:',item.title);
 }})()"""
@@ -729,18 +783,31 @@ async def phase3_with_nodriver(items: list[dict]) -> None:
     cat_cfg = _load_category_config()
 
     for i, item in enumerate(items, 1):
+        # 從磁碟重新讀取，讓執行中修改的 data.json 也能生效
+        _iid = item.get("url", "").rstrip("/").split("/")[-1]
+        _ver = _latest_version()
+        _f = _ver / _iid / "data.json" if _ver else None
+        if _f and _f.exists():
+            item = _fix_photos(json.loads(_f.read_text()), _f.parent)
         _current_item = item
         photos = [p for p in item.get("local_photos", []) if Path(p).exists()]
         _m = re.search(r"[0-9]+(?:\.[0-9]+)?", item.get("price", "").replace(",", ""))
         price_num = f"{float(_m.group()):g}" if _m else "?"
 
         ic = _get_item_cat_config(item, cat_cfg)
+        cat = item.get("category") or (ic.get("category", "") + (" > " + ic["subcategory"] if ic.get("subcategory") else ""))
         print(f"[{i}/{len(items)}] {item['title']}")
-        print(f"  Price: {price_num}  Photos: {len(photos)}")
-        if ic.get("brand"):
-            print(f"  Brand:       {ic['brand']}")
-        if ic.get("category"):
-            print(f"  Category:    {ic['category']}" + (f" > {ic['subcategory']}" if ic.get("subcategory") else ""))
+        print(f"  Price:     {price_num}    Photos: {len(photos)}")
+        if cat:
+            print(f"  Category:  搜尋「{cat.split('>')[-1].strip()}」→ 選 {cat}")
+        else:
+            print("  Category:  ⚠️ 無資料，請自行選擇")
+        print(f"  Brand:     {item.get('brand') or ic.get('brand', '')}")
+        print(f"  Condition: {item.get('condition') or ic.get('condition', '')}")
+        if item.get("colour"):
+            print(f"  Colour:    {item['colour']}")
+        if item.get("parcel_size"):
+            print(f"  Parcel:    {item['parcel_size']}")
         input("  → 送出後按 Enter 繼續下一件：")
         print(f"  ✓ [{i}/{len(items)}] 完成\n")
 
